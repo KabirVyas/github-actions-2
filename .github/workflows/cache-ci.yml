@@ -1,0 +1,32 @@
+name: CI with Cache
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # Checkout code
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # Cache dependencies
+      - name: prime-cache-3ee021b
+        id: cache-step
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            node_modules
+          key: cache-3ee021b
+          restore-keys: cache-3ee021b
+
+      # Echo cache result
+      - name: Show cache result
+        run: |
+          echo "Cache hit: ${{ steps.cache-step.outputs.cache-hit }}"
+          echo "Cache miss: ${{ steps.cache-step.outputs.cache-hit != 'true' }}"
